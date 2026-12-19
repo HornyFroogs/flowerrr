@@ -1,24 +1,13 @@
+"""HMAC-SHA256 learning example (separate from the website)."""
 import hashlib
+import hmac as stdlib_hmac
 
-def hmac(key, message):
-    ipad = b'\x36' * 64
-    opad = b'\x5c' * 64
-    key = key.encode('utf-8')
-    message = message.encode('utf-8')
 
-    ipad_key = bytes([x ^ y for x, y in zip(ipad, key)])
-    opad_key = bytes([x ^ y for x, y in zip(opad, key)])
+def hmac(key: str, message: str) -> bytes:
+    """Return a standard HMAC-SHA256 digest for UTF-8 text."""
+    return stdlib_hmac.new(key.encode("utf-8"), message.encode("utf-8"), hashlib.sha256).digest()
 
-    ipad_message = bytes([x ^ y for x, y in zip(ipad_key, message)])
-    opad_message = bytes([x ^ y for x, y in zip(opad_key, message)])
 
-    ipad_hash = hashlib.sha256(ipad_message).digest()
-    opad_hash = hashlib.sha256(opad_message).digest()
-
-    return hashlib.sha256(opad_hash + ipad_hash).digest()
-
-key = 'my_secret_key'
-message = 'Hello, World!'
-hmac_value = hmac(key, message)
-
-print(hmac_value.hex())
+if __name__ == "__main__":
+    # Example value only; never use a hardcoded key in a production application.
+    print(hmac("example-key", "Hello, World!").hex())
